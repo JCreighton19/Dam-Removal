@@ -1,3 +1,8 @@
+"""Download Water Quality Portal station metadata for the case study's HUC8s.
+
+By default the HUC8s come from the case-study config; --huc-file (and
+--n-hucs) reads them from a file instead, for exploratory pulls.
+"""
 from pathlib import Path
 import argparse
 import re

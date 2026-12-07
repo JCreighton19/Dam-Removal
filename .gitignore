@@ -35,3 +35,13 @@ __pycache__/
 
 # Tableau extracts copied from the cluster (data/slurm/export_tableau.slurm)
 tableau_data/
+
+# Tableau working copies and lock files (publish the dashboard to Tableau Public instead)
+dam_removal_dashboard.backup-*.twb
+dam_removal_dashboard.rejected-*.twb
+dam_removal_dashboard.light-*.twb
+.~*.twbr
+*.twbr
+
+# Local scratch exports
+analysis_measurement_all_removals.csv

@@ -1,3 +1,7 @@
+"""Classify each candidate station as upstream, downstream or unconnected
+relative to each dam on the NHDPlus reach network, with the along-network
+distance between them. Runs per HUC8 (--huc8 for one).
+"""
 from pathlib import Path
 import argparse
 import sys

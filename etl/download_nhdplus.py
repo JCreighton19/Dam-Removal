@@ -1,3 +1,11 @@
+"""Download the NHDPlus HR packages covering the case study's HUC8s.
+
+Lists the USGS bucket, picks the package for each HUC8 (falling back to the
+HU4 package where needed), downloads and validates each zip, then slims it
+with unzip_nhdplus.process_zip and deletes the zip. Results are recorded in
+data/raw/nhdplus/download_manifest.csv. --plan-only lists the downloads
+without fetching them; --hu4 limits the run to some HUC4s.
+"""
 from pathlib import Path
 from urllib.parse import quote
 import csv

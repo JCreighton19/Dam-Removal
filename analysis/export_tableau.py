@@ -37,10 +37,15 @@ wq_monthly.csv           monthly median per dam x station x measure, eligible
 measures.csv             series -> plain name, unit, display unit, threshold
 results_10km.csv         before/after and BACI effect per measure (mixed models)
 dam_effects.csv          each dam's own estimated effect (10 km before/after, BACI)
+dam_results.csv          dam explorer: each dam's own effect next to the overall 10 km
+                         estimate + CI, long format (kind = this dam / all dams), also
+                         divided by the practical threshold
 distance_summary.csv     primary distance models: effect at 5 km, distance slope,
                          classification, MDE, power at the threshold, dams needed
 distance_effects.csv     effect at 1/5/10/20/30 km, primary + sensitivity runs
 distance_curve.csv       effect on a fine distance grid (primary run), for ribbons
+distance_band.csv        distance_curve as a closed polygon (upper limits out, lower
+                         limits back) for a shaded CI band; curve values on upper rows only
 time_bins.csv            effect per time-since-removal bin (and the pre-trend bins)
 modifier_screen.csv      characteristic x measure screen with q-values and findings
 modifier_effects.csv     effect at the 10th / 50th / 90th percentile dam, per screen fit
@@ -425,6 +430,33 @@ def build_dam_effects(model_dir, dams):
     return add_display(de, ["dam_effect"])
 
 
+def build_dam_results(dam_effects, results):
+    """Explorer panel: per dam x measure x design, the dam's own partially pooled
+    effect (no interval of its own) and the overall estimate with its 95% CI.
+    *_ratio columns are display values / threshold_display (the Overall Effects axis)."""
+    if dam_effects is None or results is None or len(dam_effects) == 0 or len(results) == 0:
+        return None
+    keys = ["series", "model"]
+    ctx = ["measure", "design", "display_unit", "threshold_display"]
+    ov = results[keys + ctx + ["estimate_display", "ci_low_display", "ci_high_display", "dams"]]
+    de = dam_effects[["AR_ID"] + keys + ["dam_effect_display", "days", "stations"]].merge(ov, on=keys)
+    t = de["threshold_display"]
+    own = de[["AR_ID"] + keys + ctx].assign(
+        kind="This dam (partially pooled, no CI)", value_display=de["dam_effect_display"],
+        ci_low_display=np.nan, ci_high_display=np.nan, dams=np.nan, days=de["days"],
+        stations=de["stations"])
+    allr = de[["AR_ID"] + keys + ctx].assign(
+        kind="All dams (overall, 95% CI)", value_display=de["estimate_display"],
+        ci_low_display=de["ci_low_display"], ci_high_display=de["ci_high_display"],
+        dams=de["dams"], days=np.nan, stations=np.nan)
+    out = pd.concat([own, allr], ignore_index=True)
+    t = out["threshold_display"]
+    out["value_ratio"] = out["value_display"] / t
+    out["ci_low_ratio"] = out["ci_low_display"] / t
+    out["ci_span_ratio"] = (out["ci_high_display"] - out["ci_low_display"]) / t
+    return out.sort_values(["AR_ID", "series", "model", "kind"])
+
+
 def build_distance(model_dir):
     try:
         results, effects, _ = rep.load_runs(model_dir / "stage3")
@@ -466,7 +498,26 @@ def build_distance(model_dir):
         curve = curve.assign(design=curve["design"].map(DESIGN_LABELS))
         curve = add_display(curve.drop(columns=["run", "re"]), ["estimate", "ci_low", "ci_high"],
                             unit_col="unit")
-    return {"distance_summary": s, "distance_effects": by, "distance_curve": curve}
+    return {"distance_summary": s, "distance_effects": by, "distance_curve": curve,
+            "distance_band": build_distance_band(curve)}
+
+
+def build_distance_band(curve):
+    """Tableau polygon for the CI ribbon: per series x spec, the upper limits in
+    distance order, then the lower limits back. band_value is the limit in display
+    units; path_order goes on Path. The curve's own columns are filled on the
+    upper rows only, so SUM() of them still gives one value per distance."""
+    if curve is None or len(curve) == 0:
+        return curve
+    keys = ["series", "spec", "design", "measure", "display_unit"]
+    up = curve.sort_values(keys + ["distance_km"]).copy()
+    up["bound"], up["band_value"] = "upper", up["ci_high_display"]
+    up["path_order"] = up.groupby(["series", "spec"]).cumcount() + 1
+    lo = up[keys + ["distance_km", "ci_low_display"]].rename(columns={"ci_low_display": "band_value"})
+    lo["bound"] = "lower"
+    n = up.groupby(["series", "spec"])["path_order"].transform("max")
+    lo["path_order"] = 2 * n + 1 - up["path_order"]
+    return pd.concat([up, lo], ignore_index=True).sort_values(["series", "spec", "path_order"])
 
 
 def build_time(model_dir):
@@ -612,6 +663,7 @@ def main():
     tables["measures"] = build_measures(am)
     tables["results_10km"] = build_results_10km(model_dir)
     tables["dam_effects"] = build_dam_effects(model_dir, dams)
+    tables["dam_results"] = build_dam_results(tables["dam_effects"], tables["results_10km"])
     tables.update(build_distance(model_dir))
     tables["time_bins"] = build_time(model_dir)
     tables["modifier_screen"], tables["modifier_effects"] = build_modifiers(model_dir)
