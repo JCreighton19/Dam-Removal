@@ -22,6 +22,17 @@ It answers them with national public data: every removal in the American Rivers 
 
 The pipeline places each dam removal and each water-quality monitoring station on the NHDPlus HR river network, links stations to the dams above and below them, downloads the measurements from the years around each removal, and builds a Parquet + DuckDB warehouse. Mixed-effects models (before/after and BACI designs) then estimate the change in each water-quality measure after removal, how it varies with distance downstream and time since removal, and which dam and watershed characteristics go with larger or smaller changes. The [Pipeline](#pipeline) section shows the full flow.
 
+## Key results
+
+- **Few removals were monitored well enough to study:** of 2,325 recorded removals, 306 had enough water-quality data before and after removal to model, and only 42 also had an upstream comparison station.
+- **Average changes were small:** downstream water was slightly cooler (−0.20 °C) and held slightly more dissolved oxygen (+0.20 mg/L) after removal, both below the thresholds treated as meaningful (±0.5). Most other measures showed no meaningful change.
+- **Effects were local:** the cooling was strongest right below the dam and gone by about 10 km downstream.
+- **Results with upstream controls were mostly inconclusive,** because too few dams had them.
+- **Site characteristics did not predict responses:** dams genuinely differ in how water quality responds, but dam size, land cover and region could not forecast it for a new site.
+- **Takeaway:** better before-and-after monitoring, including upstream control stations, is needed to judge removals with confidence.
+
+![How the dam removals narrow through the pipeline](docs/dam_funnel.png)
+
 ## Data sources
 
 | Source | Used for |
@@ -131,7 +142,3 @@ The packaged workbook includes all the data it needs. Download it and open it in
 The data come from public sources: the American Rivers Dam Removal Database ([doi:10.6084/m9.figshare.5234068](https://doi.org/10.6084/m9.figshare.5234068)), the Water Quality Portal, NHDPlus, Annual NLCD and PRISM. American Rivers allows use of its database provided it is cited.
 
 For development, the unpackaged workbook (`dam_removal_dashboard.twb`) reads `tableau_data/` instead, which is not tracked in git; regenerate it with `sbatch data/slurm/export_tableau.slurm` and copy it to the repository root. On another machine Tableau will ask you to locate that folder the first time.
-
-## Status
-
-The models are frozen on the manually reviewed dam locations and station reaches (`docs/model_freeze.md`). The predictive-feasibility analysis found that pre-removal characteristics do not predict a dam's water-quality response well enough to use (no-go for every measure).
