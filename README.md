@@ -31,8 +31,6 @@ The pipeline places each dam removal and each water-quality monitoring station o
 - **Site characteristics did not predict responses:** dams genuinely differ in how water quality responds, but dam size, land cover and region could not forecast it for a new site.
 - **Takeaway:** better before-and-after monitoring, including upstream control stations, is needed to judge removals with confidence.
 
-![How the dam removals narrow through the pipeline](docs/dam_funnel.png)
-
 ## Data sources
 
 | Source | Used for |
