@@ -2,9 +2,25 @@
 
 DS5500 capstone project (Northeastern, team 4) studying how dam removals affect water quality upstream and downstream of the removed dam.
 
-The pipeline places each dam removal and each water-quality monitoring station on the NHDPlus HR river network, links stations to the dams above and below them, downloads the measurements from the years around each removal, and builds a Parquet + DuckDB warehouse. Mixed-effects models (before/after and BACI designs) then estimate the change in each water-quality measure after removal, how it varies with distance downstream and time since removal, and which dam and watershed characteristics go with larger or smaller changes.
+![Glines Canyon Dam on the Elwha River, Washington, partway through its removal in March 2012](docs/glines_canyon_dam_removal.jpg)
 
-![ETL pipeline](docs/pipeline_flowchart.svg)
+*Glines Canyon Dam on the Elwha River, Washington, during its removal (March 2012). Photo: Janis Burger, National Park Service, public domain ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Glines_canyon_dam_removal_crane_NPS_Photo_3-1-12_NPS_photo_J_Burger_(2)_(17139325269).jpg)).*
+
+## Motivation
+
+Dams store water, control floods and generate power, but they also slow and warm rivers, trap sediment and nutrients, and block migrating fish. More than 2,300 dams have been removed in the United States since 1912, and removals are increasingly used to restore rivers, from small mill dams to the four large Klamath River dams removed in 2023–2024.
+
+Yet relatively few removals have been monitored well enough to evaluate, and published studies report water-quality responses that vary widely in direction and size. Decision-makers therefore lack general evidence about what to expect downstream when a dam comes out. This project asks:
+
+1. How do water-quality measures such as water temperature, dissolved oxygen, pH and turbidity change after dam removal?
+2. Which site characteristics (dam size, land cover, distance downstream) are associated with larger or smaller changes?
+3. Can the response at a future removal site be predicted from those characteristics?
+
+It answers them with national public data: every removal in the American Rivers database, linked along the river network to nearby Water Quality Portal monitoring stations. Across the removals with enough monitoring, the average downstream changes were small: slight cooling (−0.20 °C) and more dissolved oxygen (+0.20 mg/L) near the dam, fading with distance. Responses varied genuinely between dams, but the available site characteristics could not predict them.
+
+## Approach
+
+The pipeline places each dam removal and each water-quality monitoring station on the NHDPlus HR river network, links stations to the dams above and below them, downloads the measurements from the years around each removal, and builds a Parquet + DuckDB warehouse. Mixed-effects models (before/after and BACI designs) then estimate the change in each water-quality measure after removal, how it varies with distance downstream and time since removal, and which dam and watershed characteristics go with larger or smaller changes. The [Pipeline](#pipeline) section shows the full flow.
 
 ## Data sources
 
@@ -44,6 +60,8 @@ sbatch data/slurm/run_tests.slurm       # run the tests (logs in data/slurm/logs
 The case study is set in `data/slurm/case_study.env`, which every job reads: `PILOT_N_DAMS=all` runs every dam removal (`all_removals`); a number runs a random sample (`pilot_random<n>_seed<seed>`, with `PILOT_SEED`).
 
 ## Pipeline
+
+![ETL pipeline](docs/pipeline_flowchart.svg)
 
 Run the whole chain from the login node; each stage is a Slurm job that waits for the previous one to succeed:
 
