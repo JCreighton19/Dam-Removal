@@ -94,7 +94,9 @@ Key documents:
 
 ## Dashboards
 
-Interactive Tableau dashboards: **[View on Tableau Public](TABLEAU_PUBLIC_LINK)**
+Interactive Tableau dashboards: **[`dam_removal_packaged_dashboard.twbx`](dam_removal_packaged_dashboard.twbx)** (about 4 MB)
+
+The packaged workbook includes all the data it needs. Download it and open it in Tableau Desktop or the free [Tableau Public desktop app](https://www.tableau.com/products/public/download). GitHub cannot display it in the browser; the screenshots below show each dashboard.
 
 | Dashboard | Shows |
 |---|---|
@@ -102,9 +104,15 @@ Interactive Tableau dashboards: **[View on Tableau Public](TABLEAU_PUBLIC_LINK)*
 | Water Quality Responses | The estimated change in each measure after removal, scaled to its meaningful-change threshold, and how it varies with distance downstream, with 95% confidence intervals |
 | Dam Explorer | A modeled dam's monitoring stations and the observed water quality before and after its removal |
 
-<!-- Screenshots: add e.g. ![Overview](docs/dashboard_overview.png) -->
+![Overview dashboard](docs/dashboard_overview.png)
 
-The workbook (`dam_removal_dashboard.twb`) reads `tableau_data/`, which is not tracked in git; regenerate it with `sbatch data/slurm/export_tableau.slurm` and copy it to the repository root. On another machine Tableau will ask you to locate that folder the first time.
+![Water Quality Responses dashboard](docs/dashboard_water_quality_responses.png)
+
+![Dam Explorer dashboard](docs/dashboard_dam_explorer.png)
+
+The data come from public sources: the American Rivers Dam Removal Database ([doi:10.6084/m9.figshare.5234068](https://doi.org/10.6084/m9.figshare.5234068)), the Water Quality Portal, NHDPlus, Annual NLCD and PRISM. American Rivers allows use of its database provided it is cited.
+
+For development, the unpackaged workbook (`dam_removal_dashboard.twb`) reads `tableau_data/` instead, which is not tracked in git; regenerate it with `sbatch data/slurm/export_tableau.slurm` and copy it to the repository root. On another machine Tableau will ask you to locate that folder the first time.
 
 ## Status
 
